@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quản lý tài khoản - ArenaHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ArenaHub</a>
+      <nav class="main-nav" aria-label="Chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="team.html">Đội tuyển</a>
+        <a id="navSchedule" href="schedule.html">Lịch tập</a>
+        <a href="results.html">Kết quả</a>
+        <a id="adminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a id="navLogin" class="btn-link" href="login.html">Đăng nhập</a>
+        <button id="navLogout" class="btn-link hidden" onclick="logout()">Đăng xuất</button>
+        <button class="hamburger" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav hidden" id="mobileNav">
+    <a href="index.html">Trang chủ</a>
+    <a href="team.html">Đội tuyển</a>
+    <a id="mobileNavSchedule" href="schedule.html">Lịch tập</a>
+    <a href="results.html">Kết quả</a>
+    <a id="mobileAdminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+    <a id="mobileNavLogin" href="login.html">Đăng nhập</a>
+    <a id="mobileNavLogout" class="hidden" href="#" onclick="logout()">Đăng xuất</a>
+  </div>
+
+  <main class="container">
+    <section style="margin-top:18px">
+      <h2>Quản lý tài khoản</h2>
+      <p class="muted">Chỉ Admin mới truy cập được trang này.</p>
+
+      <div style="margin-top:16px">
+        <button id="btnAddUser" class="btn-primary" style="margin-bottom:14px">Thêm tài khoản</button>
+
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Tài khoản</th>
+              <th>Quyền</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="3" class="muted">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ArenaHub</div>
+      <div class="muted">Quản lý người dùng</div>
+    </div>
+  </footer>
+
+  <!-- Modal simple for add/edit -->
+  <div id="userModal" class="card hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;min-width:320px">
+    <h3 id="userModalTitle">Thêm tài khoản</h3>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <input id="modalUsername" placeholder="Tên đăng nhập" />
+      <input id="modalPassword" placeholder="Mật khẩu" />
+      <select id="modalRole">
+        <option value="player">Player</option>
+        <option value="coach">Coach</option>
+        <option value="admin">Admin</option>
+      </select>
+      <input id="modalDisplayName" placeholder="Tên hiển thị (tuỳ chọn)" />
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn-ghost" onclick="closeUserModal()">Huỷ</button>
+        <button class="btn-primary" onclick="saveUser()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadUsers() {
+      const tbody = document.getElementById('usersBody');
+      tbody.innerHTML = '<tr><td colspan="3" class="muted">Đang tải...</td></tr>';
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) { window.location.href = 'login.html'; return; }
+        const res = await fetch('/api/users', { headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) {
+          tbody.innerHTML = '<tr><td colspan="3" class="muted">Không thể tải danh sách</td></tr>';
+          return;
+        }
+        const data = await res.json();
+        const users = data.users || [];
+        if (users.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="muted">Chưa có tài khoản</td></tr>';
+          return;
+        }
+        tbody.innerHTML = '';
+        users.forEach(u => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${u.username}</td><td>${u.role}</td><td><div style="display:flex;gap:8px"><button class="btn-ghost" onclick="openEditUser(${u.id}, '${u.username}', '${u.role}', '${u.display_name || ''}')">Sửa</button><button class="btn-sm-danger" onclick="deleteUser(${u.id})">Xoá</button></div></td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function openEditUser(id, username, role, displayName) {
+      document.getElementById('userModalTitle').textContent = 'Chỉnh sửa tài khoản';
+      document.getElementById('modalUsername').value = username;
+      document.getElementById('modalPassword').value = '';
+      document.getElementById('modalRole').value = role;
+      document.getElementById('modalDisplayName').value = displayName || '';
+      document.getElementById('userModal').dataset.editId = id;
+      document.getElementById('userModal').classList.remove('hidden');
+    }
+
+    function openAddUser() {
+      document.getElementById('userModalTitle').textContent = 'Thêm tài khoản';
+      document.getElementById('modalUsername').value = '';
+      document.getElementById('modalPassword').value = '';
+      document.getElementById('modalRole').value = 'player';
+      document.getElementById('modalDisplayName').value = '';
+      delete document.getElementById('userModal').dataset.editId;
+      document.getElementById('userModal').classList.remove('hidden');
+    }
+
+    function closeUserModal() {
+      document.getElementById('userModal').classList.add('hidden');
+    }
+
+    async function saveUser() {
+      const username = document.getElementById('modalUsername').value.trim();
+      const password = document.getElementById('modalPassword').value;
+      const role = document.getElementById('modalRole').value;
+      const displayName = document.getElementById('modalDisplayName').value.trim();
+      const token = localStorage.getItem('token');
+      if (!username || (!password && !document.getElementById('userModal').dataset.editId)) {
+        alert('Vui lòng nhập đầy đủ thông tin');
+        return;
+      }
+      try {
+        const editId = document.getElementById('userModal').dataset.editId;
+        if (editId) {
+          const body = { role, display_name: displayName };
+          if (password) body.password = password;
+          const res = await fetch('/api/users/' + editId, { method: 'PUT', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          if (!res.ok) {
+            const err = await res.json();
+            alert(err.error || 'Cập nhật thất bại');
+            return;
+          }
+        } else {
+          // create
+          const res = await fetch('/api/users', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, role, display_name: displayName }) });
+          if (!res.ok) {
+            const err = await res.json();
+            alert(err.error || 'Tạo thất bại');
+            return;
+          }
+        }
+        closeUserModal();
+        loadUsers();
+      } catch (e) {
+        console.error(e);
+        alert('Lỗi kết nối');
+      }
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Xác nhận xoá tài khoản này?')) return;
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('/api/users/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) {
+          const err = await res.json();
+          alert(err.error || 'Xoá thất bại');
+          return;
+        }
+        loadUsers();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btnAddUser').addEventListener('click', openAddUser);
+      loadUsers();
+    });
+  </script>
+
+</body>
+</html>
