@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ArenaHub - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ArenaHub</a>
+
+      <nav class="main-nav" aria-label="Chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="team.html">Đội tuyển</a>
+        <a id="navSchedule" href="schedule.html">Lịch tập</a>
+        <a href="results.html">Kết quả</a>
+        <a id="adminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a id="navLogin" class="btn-link" href="login.html">Đăng nhập</a>
+        <button id="navLogout" class="btn-link hidden" onclick="logout()">Đăng xuất</button>
+        <button class="hamburger" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav hidden" id="mobileNav">
+    <a href="index.html">Trang chủ</a>
+    <a href="team.html">Đội tuyển</a>
+    <a id="mobileNavSchedule" href="schedule.html">Lịch tập</a>
+    <a href="results.html">Kết quả</a>
+    <a id="mobileAdminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+    <a id="mobileNavLogin" href="login.html">Đăng nhập</a>
+    <a id="mobileNavLogout" class="hidden" href="#" onclick="logout()">Đăng xuất</a>
+  </div>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <h1>Create. Compete. Conquer.</h1>
+        <p class="lead">Quản lý giải đấu và đội tuyển chuyên nghiệp — tạo bracket, lên lịch, theo dõi kết quả và phát triển cộng đồng.</p>
+        <div class="hero-ctas">
+          <a class="btn-primary" href="#">Tạo giải đấu</a>
+          <a class="btn-outline" href="team.html">Duyệt đội tuyển</a>
+        </div>
+      </div>
+
+      <div class="hero-cards">
+        <article class="t-card">
+          <div class="t-media" style="background-image:url('assets/images/card1.jpg')"></div>
+          <div class="t-info">
+            <h3>Arena Alpha</h3>
+            <p class="meta">5 thành viên • Ranked</p>
+          </div>
+        </article>
+
+        <article class="t-card">
+          <div class="t-media" style="background-image:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.6)), url('assets/images/card2.jpg')"></div>
+          <div class="t-info">
+            <h3>Summer Cup</h3>
+            <p class="meta">12 đội • 16/06/2025</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section class="overview">
+      <div class="overview-left">
+        <h2>Tổng quan hệ thống</h2>
+        <p class="muted">Hệ thống quản lý giải đấu và đội tuyển chuyên nghiệp. Xem nhanh các giải đấu sắp tới, lịch tập và kết quả gần nhất.</p>
+
+        <div class="stats-grid">
+          <div class="stat">
+            <div id="statTournaments" class="stat-value">—</div>
+            <div class="stat-label">Giải đấu</div>
+          </div>
+          <div class="stat">
+            <div id="statTeams" class="stat-value">—</div>
+            <div class="stat-label">Đội tuyển</div>
+          </div>
+          <div class="stat">
+            <div id="statPlayers" class="stat-value">—</div>
+            <div class="stat-label">Người chơi</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="overview-right">
+        <div class="card small">
+          <h4>Thông báo</h4>
+          <p id="notifications" class="muted">Không có thông báo mới.</p>
+        </div>
+
+        <div class="card small">
+          <h4>Hành động nhanh</h4>
+          <div class="quick-actions">
+            <a id="quickCreateTeam" class="btn-ghost hidden">Tạo đội</a>
+            <a id="quickCreateSchedule" class="btn-ghost hidden">Tạo lịch</a>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="results">
+      <h2>Kết quả gần nhất</h2>
+      <table class="results-table" id="recentResultsTable">
+        <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Đối thủ</th>
+            <th>Tỉ số</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody id="recentResultsBody">
+          <tr><td colspan="4" class="muted">Đang tải...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ArenaHub</div>
+      <div class="muted">Thiết kế giao diện theo phong cách Battlefy</div>
+    </div>
+  </footer>
+
+  <script>
+    async function loadDashboard() {
+      try {
+        const teamsRes = await fetch('/api/teams');
+        const teamsData = await teamsRes.json();
+        const teams = teamsData.teams || [];
+        document.getElementById('statTeams').textContent = teams.length;
+
+        const token = localStorage.getItem('token');
+        let playersCount = '—';
+        if (token) {
+          const usersRes = await fetch('/api/users', { headers: { Authorization: 'Bearer ' + token } });
+          if (usersRes.ok) {
+            const usersData = await usersRes.json();
+            playersCount = usersData.users ? usersData.users.length : '—';
+          }
+        }
+        document.getElementById('statPlayers').textContent = playersCount;
+
+        document.getElementById('statTournaments').textContent = 0;
+
+        const resultsRes = await fetch('/api/results');
+        const resultsData = await resultsRes.json();
+        const results = resultsData.results || [];
+        const tbody = document.getElementById('recentResultsBody');
+        tbody.innerHTML = '';
+        if (results.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="muted">Chưa có kết quả</td></tr>';
+        } else {
+          results.slice(0,5).forEach(r => {
+            const tr = document.createElement('tr');
+            const date = r.match_date || r.created_at || '';
+            tr.innerHTML = `<td>${date}</td><td>${r.opponent || ''}</td><td class="${r.score && r.score.includes('-') ? (r.score.split('-')[0].trim() > r.score.split('-')[1].trim() ? 'win' : 'lose') : ''}">${r.score || ''}</td><td>${r.notes || ''}</td>`;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboard();
+    });
+  </script>
+
+</body>
+</html>

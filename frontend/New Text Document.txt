@@ -1,0 +1,891 @@
+--index.html--
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ArenaHub - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ArenaHub</a>
+
+  <nav class="main-nav" aria-label="Chính">
+    <a href="index.html">Trang chủ</a>
+    <a href="team.html">Đội tuyển</a>
+    <a id="navSchedule" href="schedule.html">Lịch tập</a>
+    <a href="results.html">Kết quả</a>
+    <a id="adminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+  </nav>
+
+
+      <div class="nav-actions">
+        <a id="navLogin" class="btn-link" href="login.html">Đăng nhập</a>
+        <button id="navLogout" class="btn-link hidden" onclick="logout()">Đăng xuất</button>
+        <button class="hamburger" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav hidden" id="mobileNav">
+    <a href="index.html">Trang chủ</a>
+    <a href="team.html">Đội tuyển</a>
+    <a id="mobileNavSchedule" href="schedule.html">Lịch tập</a>
+    <a href="results.html">Kết quả</a>
+    <a id="mobileAdminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+    <a id="mobileNavLogin" href="login.html">Đăng nhập</a>
+    <a id="mobileNavLogout" class="hidden" href="#" onclick="logout()">Đăng xuất</a>
+  </div>
+
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <h1>Create. Compete. Conquer.</h1>
+        <p class="lead">Quản lý giải đấu và đội tuyển chuyên nghiệp — tạo bracket, lên lịch, theo dõi kết quả và phát triển cộng đồng.</p>
+        <div class="hero-ctas">
+          <a class="btn-primary" href="#">Tạo giải đấu</a>
+          <a class="btn-outline" href="team.html">Duyệt đội tuyển</a>
+        </div>
+      </div>
+
+      <div class="hero-cards">
+        <article class="t-card">
+          <div class="t-media" style="background-image:url('assets/images/card1.jpg')"></div>
+          <div class="t-info">
+            <h3>Arena Alpha</h3>
+            <p class="meta">5 thành viên • Ranked</p>
+          </div>
+        </article>
+
+        <article class="t-card">
+          <div class="t-media" style="background-image:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.6)), url('assets/images/card2.jpg')"></div>
+          <div class="t-info">
+            <h3>Summer Cup</h3>
+            <p class="meta">12 đội • 16/06/2025</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section class="overview">
+      <div class="overview-left">
+        <h2>Tổng quan hệ thống</h2>
+        <p class="muted">Hệ thống quản lý giải đấu và đội tuyển chuyên nghiệp. Xem nhanh các giải đấu sắp tới, lịch tập và kết quả gần nhất.</p>
+
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-value">24</div>
+            <div class="stat-label">Giải đấu</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">128</div>
+            <div class="stat-label">Đội tuyển</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">3,412</div>
+            <div class="stat-label">Người chơi</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="overview-right">
+        <div class="card small">
+          <h4>Thông báo</h4>
+          <p class="muted">Không có thông báo mới.</p>
+        </div>
+
+        <div class="card small">
+          <h4>Hành động nhanh</h4>
+          <div class="quick-actions">
+            <a class="btn-ghost">Tạo đội</a>
+            <a class="btn-ghost">Tạo lịch</a>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="results">
+      <h2>Kết quả gần nhất</h2>
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Đối thủ</th>
+            <th>Tỉ số</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>10/11/2025</td>
+            <td>Team A</td>
+            <td class="win">2 - 1</td>
+            <td>Chiến thắng áp đảo</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ArenaHub</div>
+      <div class="muted">Thiết kế giao diện theo phong cách Battlefy</div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const hb = document.querySelector('.hamburger');
+      const mobile = document.getElementById('mobileNav');
+      hb && hb.addEventListener('click', () => {
+        const expanded = hb.getAttribute('aria-expanded') === 'true';
+        hb.setAttribute('aria-expanded', String(!expanded));
+        mobile.classList.toggle('hidden');
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const adminDesktop = document.getElementById('adminAccounts');
+        const adminMobile = document.getElementById('mobileAdminAccounts');
+        if (adminDesktop && adminMobile && !adminDesktop.classList.contains('hidden')) {
+          adminMobile.classList.remove('hidden');
+        }
+        const loginDesktop = document.getElementById('navLogin');
+        const loginMobile = document.getElementById('mobileNavLogin');
+        const logoutDesktop = document.getElementById('navLogout');
+        const logoutMobile = document.getElementById('mobileNavLogout');
+        if (loginDesktop && loginMobile && loginDesktop.classList.contains('hidden')) {
+          loginMobile.classList.add('hidden');
+        }
+        if (logoutDesktop && logoutMobile && !logoutDesktop.classList.contains('hidden')) {
+          logoutMobile.classList.remove('hidden');
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
+--accounts.html--
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quản lý tài khoản - ArenaHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body onload="checkAdmin()">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ArenaHub</a>
+      <nav class="main-nav" aria-label="Chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="team.html">Đội tuyển</a>
+        <a id="navSchedule" href="schedule.html">Lịch tập</a>
+        <a href="results.html">Kết quả</a>
+        <a id="adminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a id="navLogin" class="btn-link" href="login.html">Đăng nhập</a>
+        <button id="navLogout" class="btn-link hidden" onclick="logout()">Đăng xuất</button>
+        <button class="hamburger" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+      <div class="mobile-nav hidden" id="mobileNav">
+        <a href="index.html">Trang chủ</a>
+        <a href="team.html">Đội tuyển</a>
+        <a id="mobileNavSchedule" href="schedule.html">Lịch tập</a>
+        <a href="results.html">Kết quả</a>
+        <a id="mobileAdminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+        <a id="mobileNavLogin" href="login.html">Đăng nhập</a>
+        <a id="mobileNavLogout" class="hidden" href="#" onclick="logout()">Đăng xuất</a>
+      </div>
+
+
+  <main class="container">
+    <section style="margin-top:18px">
+      <h2>Quản lý tài khoản</h2>
+      <p class="muted">Chỉ Admin mới truy cập được trang này.</p>
+
+      <div style="margin-top:16px">
+        <a class="btn-primary" style="margin-bottom:14px">Thêm tài khoản</a>
+
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Tài khoản</th>
+              <th>Quyền</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>admin</td>
+              <td>Admin</td>
+              <td><button class="btn-sm-danger">Xoá</button></td>
+            </tr>
+            <tr>
+              <td>coach1</td>
+              <td>Coach</td>
+              <td><button class="btn-sm-danger">Xoá</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ArenaHub</div>
+      <div class="muted">Quản lý người dùng</div>
+    </div>
+  </footer>
+
+</body>
+</html>
+--login.html--
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Đăng nhập - ArenaHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body>
+
+  <div class="login-box">
+    <h2>Đăng nhập</h2>
+    <select id="roleSelect">
+      <option value="player">Player</option>
+      <option value="coach">Coach</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button class="btn-primary" onclick="login()" style="width:100%">Xác nhận</button>
+  </div>
+
+</body>
+</html>
+--results.html--
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kết quả - ArenaHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ArenaHub</a>
+      <nav class="main-nav" aria-label="Chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="team.html">Đội tuyển</a>
+        <a id="navSchedule" href="schedule.html">Lịch tập</a>
+        <a href="results.html">Kết quả</a>
+        <a id="adminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a id="navLogin" class="btn-link" href="login.html">Đăng nhập</a>
+        <button id="navLogout" class="btn-link hidden" onclick="logout()">Đăng xuất</button>
+        <button class="hamburger" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav hidden" id="mobileNav">
+    <a href="index.html">Trang chủ</a>
+    <a href="team.html">Đội tuyển</a>
+    <a id="mobileNavSchedule" href="schedule.html">Lịch tập</a>
+    <a href="results.html">Kết quả</a>
+    <a id="mobileAdminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+    <a id="mobileNavLogin" href="login.html">Đăng nhập</a>
+    <a id="mobileNavLogout" class="hidden" href="#" onclick="logout()">Đăng xuất</a>
+  </div>
+
+
+  <main class="container">
+    <section style="margin-top:18px">
+      <h2>Kết quả thi đấu</h2>
+      <p class="muted">Lịch sử trận đấu và kết quả gần nhất.</p>
+
+      <div style="margin-top:16px">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Ngày</th>
+              <th>Đối thủ</th>
+              <th>Tỉ số</th>
+              <th>Ghi chú</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>10/11/2025</td>
+              <td>Team A</td>
+              <td class="win">2 - 1</td>
+              <td>Chiến thắng áp đảo</td>
+              <td>
+                <div style="display:flex;gap:8px">
+                  <button class="btn-ghost coach-result-control hidden">Chỉnh sửa</button>
+                  <button class="btn-ghost coach-result-control hidden">Xoá</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>03/11/2025</td>
+              <td>Crimson Wolves</td>
+              <td class="lose">0 - 2</td>
+              <td>Thua trong hiệp phụ</td>
+              <td>
+                <div style="display:flex;gap:8px">
+                  <button class="btn-ghost coach-result-control hidden">Chỉnh sửa</button>
+                  <button class="btn-ghost coach-result-control hidden">Xoá</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>28/10/2025</td>
+              <td>Night Raiders</td>
+              <td class="win">2 - 0</td>
+              <td>Hiệu suất cao</td>
+              <td>
+                <div style="display:flex;gap:8px">
+                  <button class="btn-ghost coach-result-control hidden">Chỉnh sửa</button>
+                  <button class="btn-ghost coach-result-control hidden">Xoá</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ArenaHub</div>
+      <div class="muted">Cập nhật kết quả nhanh</div>
+    </div>
+  </footer>
+
+</body>
+</html>
+--role.js--
+function login() {
+  const role = document.getElementById("roleSelect").value;
+  localStorage.setItem("role", role);
+  window.location.href = "index.html";
+}
+
+function logout() {
+  localStorage.removeItem("role");
+  window.location.href = "login.html";
+}
+
+function checkAdmin() {
+  const role = localStorage.getItem("role");
+  if (role !== "admin") {
+    window.location.href = "index.html";
+  }
+}
+
+function requireLoginForSchedule() {
+  const role = localStorage.getItem("role");
+  if (!role) {
+    window.location.href = "login.html";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const role = localStorage.getItem("role");
+  const adminLink = document.getElementById("adminAccounts");
+  const loginLink = document.getElementById("navLogin");
+  const logoutLink = document.getElementById("navLogout");
+  const navSchedule = document.getElementById("navSchedule");
+
+  const mobileAdmin = document.getElementById("mobileAdminAccounts");
+  const mobileLogin = document.getElementById("mobileNavLogin");
+  const mobileLogout = document.getElementById("mobileNavLogout");
+  const mobileSchedule = document.getElementById("mobileNavSchedule");
+
+  const adminContent = document.querySelectorAll("#adminTeam, #adminSchedule, #adminResults");
+  const coachContent = document.querySelectorAll("#coachTeam, #coachSchedule");
+  const coachResultsControls = document.querySelectorAll(".coach-result-control");
+
+  if (adminLink) adminLink.classList.add("hidden");
+  if (logoutLink) logoutLink.classList.add("hidden");
+  if (loginLink) loginLink.classList.remove("hidden");
+  if (navSchedule) navSchedule.classList.add("hidden");
+
+  if (mobileAdmin) mobileAdmin.classList.add("hidden");
+  if (mobileLogout) mobileLogout.classList.add("hidden");
+  if (mobileLogin) mobileLogin.classList.remove("hidden");
+  if (mobileSchedule) mobileSchedule.classList.add("hidden");
+
+  if (role) {
+    if (loginLink) loginLink.classList.add("hidden");
+    if (logoutLink) logoutLink.classList.remove("hidden");
+    if (mobileLogin) mobileLogin.classList.add("hidden");
+    if (mobileLogout) mobileLogout.classList.remove("hidden");
+
+    if (navSchedule) navSchedule.classList.remove("hidden");
+    if (mobileSchedule) mobileSchedule.classList.remove("hidden");
+
+    if (role === "admin") {
+      if (adminLink) adminLink.classList.remove("hidden");
+      if (mobileAdmin) mobileAdmin.classList.remove("hidden");
+      adminContent.forEach(el => el && el.classList.remove("hidden"));
+      coachResultsControls.forEach(el => el && el.classList.remove("hidden"));
+    }
+
+    if (role === "coach") {
+      coachContent.forEach(el => el && el.classList.remove("hidden"));
+      coachResultsControls.forEach(el => el && el.classList.remove("hidden"));
+    }
+  } else {
+    adminContent.forEach(el => el && el.classList.add("hidden"));
+    coachContent.forEach(el => el && el.classList.add("hidden"));
+    coachResultsControls.forEach(el => el && el.classList.add("hidden"));
+  }
+
+  if (adminLink && mobileAdmin) {
+    if (!adminLink.classList.contains("hidden")) mobileAdmin.classList.remove("hidden");
+    else mobileAdmin.classList.add("hidden");
+  }
+
+  const hb = document.querySelector('.hamburger');
+  const mobile = document.getElementById('mobileNav');
+  if (hb && mobile) {
+    hb.addEventListener('click', () => {
+      const expanded = hb.getAttribute('aria-expanded') === 'true';
+      hb.setAttribute('aria-expanded', String(!expanded));
+      mobile.classList.toggle('hidden');
+    });
+  }
+
+  if (window.location.pathname.endsWith("schedule.html") || window.location.href.includes("/schedule.html")) {
+    requireLoginForSchedule();
+  }
+});
+--schedule.html--
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lịch tập - ArenaHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ArenaHub</a>
+      <nav class="main-nav" aria-label="Chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="team.html">Đội tuyển</a>
+        <a id="navSchedule" href="schedule.html">Lịch tập</a>
+        <a href="results.html">Kết quả</a>
+        <a id="adminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a id="navLogin" class="btn-link" href="login.html">Đăng nhập</a>
+        <button id="navLogout" class="btn-link hidden" onclick="logout()">Đăng xuất</button>
+        <button class="hamburger" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav hidden" id="mobileNav">
+    <a href="index.html">Trang chủ</a>
+    <a href="team.html">Đội tuyển</a>
+    <a id="mobileNavSchedule" href="schedule.html">Lịch tập</a>
+    <a href="results.html">Kết quả</a>
+    <a id="mobileAdminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+    <a id="mobileNavLogin" href="login.html">Đăng nhập</a>
+    <a id="mobileNavLogout" class="hidden" href="#" onclick="logout()">Đăng xuất</a>
+  </div>
+
+
+  <main class="container">
+    <section style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2>Lịch luyện tập</h2>
+          <p class="muted">Lịch tập của các đội, sự kiện và buổi luyện chiến thuật.</p>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center">
+          <a id="adminSchedule" class="btn-primary hidden">Quản trị lịch (Admin)</a>
+          <a id="coachSchedule" class="btn-primary hidden">Tạo lịch tập (Coach)</a>
+        </div>
+      </div>
+
+      <div id="scheduleContent" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:18px">
+        <div class="card">
+          <h4 style="margin:0 0 8px">Thứ 3 — 19:00</h4>
+          <p class="muted" style="margin:0 0 12px">Luyện chiến thuật Macro • Arena Alpha</p>
+          <div style="display:flex;gap:8px">
+            <a class="btn-ghost">Chi tiết</a>
+            <a class="btn-ghost">Tham gia</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4 style="margin:0 0 8px">Thứ 6 — 20:00</h4>
+          <p class="muted" style="margin:0 0 12px">Scrim vs Crimson Wolves</p>
+          <div style="display:flex;gap:8px">
+            <a class="btn-ghost">Chi tiết</a>
+            <a class="btn-ghost">Báo cáo</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4 style="margin:0 0 8px">Chủ nhật — 15:00</h4>
+          <p class="muted" style="margin:0 0 12px">Luyện kỹ năng cá nhân</p>
+          <div style="display:flex;gap:8px">
+            <a class="btn-ghost">Chi tiết</a>
+            <a class="btn-ghost">Tham gia</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="scheduleLocked" class="card hidden" style="margin-top:18px">
+        <h3>Yêu cầu đăng nhập</h3>
+        <p class="muted">Bạn cần đăng nhập để xem lịch luyện tập. Vui lòng <a href="login.html">đăng nhập</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ArenaHub</div>
+      <div class="muted">Đồng bộ giao diện lịch</div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const role = localStorage.getItem('role');
+      const content = document.getElementById('scheduleContent');
+      const locked = document.getElementById('scheduleLocked');
+      if (!role) {
+        if (content) content.classList.add('hidden');
+        if (locked) locked.classList.remove('hidden');
+      } else {
+        if (content) content.classList.remove('hidden');
+        if (locked) locked.classList.add('hidden');
+      }
+    });
+  </script>
+
+</body>
+</html>
+--style.css--
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap');
+
+:root{
+  --bg:#0b0c0e;
+  --panel:#0f1113;
+  --muted:#9aa0a6;
+  --accent:#ff3c3c;
+  --accent-2:#ff6b4d;
+  --glass: rgba(255,255,255,0.03);
+  --card-shadow: 0 10px 30px rgba(2,6,23,0.6);
+  --radius:10px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: 'Inter', 'Roboto', sans-serif;
+  background: linear-gradient(180deg, #060607 0%, var(--bg) 100%);
+  color:#e6e6e6;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.45;
+}
+
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:40;
+  backdrop-filter: blur(6px);
+  background: linear-gradient(180deg, rgba(10,10,10,0.6), rgba(10,10,10,0.35));
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.topbar-inner{
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 24px;
+}
+.brand{
+  font-weight:800;
+  color:var(--accent);
+  text-decoration:none;
+  font-size:20px;
+  letter-spacing:1px;
+}
+.main-nav{display:flex;gap:12px;align-items:center}
+.main-nav a{
+  color:var(--muted);
+  text-decoration:none;
+  padding:8px 12px;
+  border-radius:8px;
+  font-weight:600;
+  transition:all .16s;
+}
+.main-nav a:hover{color:#fff;background:rgba(255,255,255,0.02)}
+
+.nav-actions{display:flex;align-items:center;gap:12px}
+.btn-link{
+  background:transparent;
+  border:none;
+  color:var(--muted);
+  cursor:pointer;
+  font-weight:600;
+  text-decoration:none;
+  padding:8px 10px;
+  border-radius:8px;
+}
+.btn-link:hover{color:#fff;background:rgba(255,255,255,0.02)}
+
+.hamburger{
+  display:none;
+  width:40px;height:36px;border-radius:8px;border:none;background:transparent;cursor:pointer;padding:6px;
+}
+.hamburger span{display:block;height:2px;background:var(--muted);margin:6px 0;border-radius:2px;transition:all .18s}
+
+.mobile-nav{
+  max-width:1200px;margin:0 auto;padding:10px 24px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid rgba(255,255,255,0.02);
+}
+.mobile-nav a{color:var(--muted);text-decoration:none;padding:10px;border-radius:8px}
+.hidden{display:none !important}
+
+.hero{
+  padding:64px 24px;
+  background-image: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.45)), url('assets/images/hero-bg.jpg');
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+  border-bottom:1px solid rgba(255,255,255,0.03);
+}
+.hero-inner{
+  max-width:1200px;margin:0 auto;display:flex;gap:28px;align-items:flex-start;
+}
+.hero-content{flex:1;min-width:280px}
+.hero h1{
+  font-size:44px;margin:0 0 12px;line-height:1.02;font-weight:800;letter-spacing:0.2px;
+  text-shadow: 0 6px 30px rgba(0,0,0,0.6);
+}
+.lead{color:var(--muted);margin:0 0 18px;font-weight:500}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{
+  background:linear-gradient(180deg,var(--accent),var(--accent-2));
+  color:#fff;padding:12px 18px;border-radius:10px;border:none;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(255,60,60,0.12);
+  transition:transform .16s, box-shadow .16s;
+}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(255,60,60,0.18)}
+.btn-outline{
+  background:transparent;border:1px solid rgba(255,255,255,0.06);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;text-decoration:none;
+}
+.btn-outline:hover{background:rgba(255,255,255,0.02)}
+
+.hero-cards{display:flex;flex-direction:column;gap:14px;width:360px}
+.t-card{
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:12px;overflow:hidden;box-shadow:var(--card-shadow);display:flex;flex-direction:column;cursor:pointer;transition:transform .18s, box-shadow .18s;
+}
+.t-card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(2,6,23,0.7)}
+.t-media{height:110px;background-size:cover;background-position:center}
+.t-info{padding:12px 14px}
+.t-info h3{margin:0;font-size:16px}
+.meta{color:var(--muted);font-size:13px;margin-top:6px}
+
+.container{max-width:1200px;margin:28px auto;padding:0 24px}
+.overview{display:flex;gap:24px;align-items:flex-start}
+.overview-left{flex:1}
+.overview-right{width:320px;display:flex;flex-direction:column;gap:12px}
+.muted{color:var(--muted)}
+
+.stats-grid{display:flex;gap:12px;margin-top:18px}
+.stat{background:var(--panel);padding:16px;border-radius:10px;min-width:120px;box-shadow:0 8px 20px rgba(0,0,0,0.5)}
+.stat-value{font-weight:800;font-size:20px;color:#fff}
+.stat-label{color:var(--muted);font-size:13px;margin-top:6px}
+
+.card{background:var(--panel);padding:14px;border-radius:10px;box-shadow:var(--card-shadow)}
+.card.small{padding:12px}
+
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer}
+.btn-ghost:hover{background:rgba(255,255,255,0.02);color:#fff}
+
+.results{margin-top:22px}
+.results-table{width:100%;border-collapse:collapse;background:transparent;border-radius:8px;overflow:hidden}
+.results-table th{background:rgba(255,255,255,0.03);padding:12px;text-align:left;font-size:13px;color:#fff;text-transform:uppercase}
+.results-table td{padding:12px;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--muted)}
+.win{color:#4caf50;font-weight:700}
+.lose{color:#f44336;font-weight:700}
+
+.site-footer{margin-top:40px;padding:20px 24px;border-top:1px solid rgba(255,255,255,0.02)}
+.footer-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;color:var(--muted)}
+
+@media (max-width:1000px){
+  .hero-inner{flex-direction:column}
+  .hero-cards{width:100%;flex-direction:row}
+  .hero-cards .t-card{flex:1}
+  .overview{flex-direction:column}
+  .overview-right{width:100%}
+}
+
+@media (max-width:760px){
+  .main-nav{display:none}
+  .hamburger{display:block}
+  .hero h1{font-size:28px}
+  .hero{padding:36px 16px}
+  .hero-cards{display:none}
+  .container{padding:0 16px}
+  .mobile-nav{display:flex}
+}
+--team.html--
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Đội tuyển - ArenaHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ArenaHub</a>
+      <nav class="main-nav" aria-label="Chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="team.html">Đội tuyển</a>
+        <a id="navSchedule" href="schedule.html">Lịch tập</a>
+        <a href="results.html">Kết quả</a>
+        <a id="adminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a id="navLogin" class="btn-link" href="login.html">Đăng nhập</a>
+        <button id="navLogout" class="btn-link hidden" onclick="logout()">Đăng xuất</button>
+        <button class="hamburger" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav hidden" id="mobileNav">
+    <a href="index.html">Trang chủ</a>
+    <a href="team.html">Đội tuyển</a>
+    <a id="mobileNavSchedule" href="schedule.html">Lịch tập</a>
+    <a href="results.html">Kết quả</a>
+    <a id="mobileAdminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+    <a id="mobileNavLogin" href="login.html">Đăng nhập</a>
+    <a id="mobileNavLogout" class="hidden" href="#" onclick="logout()">Đăng xuất</a>
+  </div>
+
+
+  <main class="container">
+    <section style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2>Danh sách đội tuyển</h2>
+          <p class="muted">Xem, quản lý và duyệt các đội tuyển tham gia giải đấu.</p>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center">
+          <a id="adminTeam" class="btn-primary hidden">Quản trị đội (Admin)</a>
+          <a id="coachTeam" class="btn-primary hidden">Chỉnh sửa đội (Coach)</a>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:18px">
+        <article class="t-card">
+          <div class="t-media" style="background-image:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url('assets/images/card1.jpg')"></div>
+          <div class="t-info">
+            <h3>Arena Alpha</h3>
+            <p class="meta">5 thành viên • Ranked</p>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <a class="btn-ghost">Xem</a>
+              <a class="btn-ghost">Thành viên</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="t-card">
+          <div class="t-media" style="background-image:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url('assets/images/card2.jpg')"></div>
+          <div class="t-info">
+            <h3>Crimson Wolves</h3>
+            <p class="meta">7 thành viên • Semi-Pro</p>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <a class="btn-ghost">Xem</a>
+              <a class="btn-ghost">Tham gia</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="t-card">
+          <div class="t-media" style="background-image:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.45)), url('assets/images/card3.jpg')"></div>
+          <div class="t-info">
+            <h3>Night Raiders</h3>
+            <p class="meta">6 thành viên • Amateur</p>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <a class="btn-ghost">Xem</a>
+              <a class="btn-ghost">Liên hệ</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ArenaHub</div>
+      <div class="muted">Giao diện đồng bộ với trang chủ</div>
+    </div>
+  </footer>
+
+</body>
+</html>

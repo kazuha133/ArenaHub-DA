@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Đội tuyển - ArenaHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ArenaHub</a>
+      <nav class="main-nav" aria-label="Chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="team.html">Đội tuyển</a>
+        <a id="navSchedule" href="schedule.html">Lịch tập</a>
+        <a href="results.html">Kết quả</a>
+        <a id="adminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a id="navLogin" class="btn-link" href="login.html">Đăng nhập</a>
+        <button id="navLogout" class="btn-link hidden" onclick="logout()">Đăng xuất</button>
+        <button class="hamburger" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav hidden" id="mobileNav">
+    <a href="index.html">Trang chủ</a>
+    <a href="team.html">Đội tuyển</a>
+    <a id="mobileNavSchedule" href="schedule.html">Lịch tập</a>
+    <a href="results.html">Kết quả</a>
+    <a id="mobileAdminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+    <a id="mobileNavLogin" href="login.html">Đăng nhập</a>
+    <a id="mobileNavLogout" class="hidden" href="#" onclick="logout()">Đăng xuất</a>
+  </div>
+
+  <main class="container">
+    <section style="margin-top:18px">
+      <h2>Đội tuyển</h2>
+      <p class="muted">Danh sách đội tuyển và thông tin cơ bản.</p>
+
+      <div style="margin-top:16px">
+        <div id="teamsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px">
+          <div class="card muted">Đang tải...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ArenaHub</div>
+      <div class="muted">Khám phá đội tuyển</div>
+    </div>
+  </footer>
+
+  <script>
+    async function loadTeams() {
+      try {
+        const res = await fetch('/api/teams');
+        const data = await res.json();
+        const teams = data.teams || [];
+        const grid = document.getElementById('teamsGrid');
+        grid.innerHTML = '';
+        if (teams.length === 0) {
+          grid.innerHTML = '<div class="card muted">Chưa có đội tuyển</div>';
+          return;
+        }
+        teams.forEach(t => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          const members = t.members ? JSON.parse(t.members) : [];
+          card.innerHTML = `<h3 style="margin:0 0 8px">${t.name}</h3><p class="muted" style="margin:0 0 12px">${members.length ? members.join(', ') : 'Chưa có thành viên'}</p><div style="display:flex;gap:8px"><a class="btn-ghost" href="#">Chi tiết</a></div>`;
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTeams();
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lịch tập - ArenaHub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="role.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">ArenaHub</a>
+      <nav class="main-nav" aria-label="Chính">
+        <a href="index.html">Trang chủ</a>
+        <a href="team.html">Đội tuyển</a>
+        <a id="navSchedule" href="schedule.html">Lịch tập</a>
+        <a href="results.html">Kết quả</a>
+        <a id="adminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a id="navLogin" class="btn-link" href="login.html">Đăng nhập</a>
+        <button id="navLogout" class="btn-link hidden" onclick="logout()">Đăng xuất</button>
+        <button class="hamburger" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav hidden" id="mobileNav">
+    <a href="index.html">Trang chủ</a>
+    <a href="team.html">Đội tuyển</a>
+    <a id="mobileNavSchedule" href="schedule.html">Lịch tập</a>
+    <a href="results.html">Kết quả</a>
+    <a id="mobileAdminAccounts" class="hidden" href="accounts.html">Tài khoản</a>
+    <a id="mobileNavLogin" href="login.html">Đăng nhập</a>
+    <a id="mobileNavLogout" class="hidden" href="#" onclick="logout()">Đăng xuất</a>
+  </div>
+
+  <main class="container">
+    <section style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2>Lịch luyện tập</h2>
+          <p class="muted">Lịch tập của các đội, sự kiện và buổi luyện chiến thuật.</p>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center">
+          <a id="adminSchedule" class="btn-primary hidden">Quản trị lịch (Admin)</a>
+          <a id="coachSchedule" class="btn-primary hidden" onclick="openCreateSchedule()">Tạo lịch tập (Coach)</a>
+        </div>
+      </div>
+
+      <div id="scheduleContent" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:18px">
+
+      </div>
+
+      <div id="scheduleLocked" class="card hidden" style="margin-top:18px">
+        <h3>Yêu cầu đăng nhập</h3>
+        <p class="muted">Bạn cần đăng nhập để xem lịch luyện tập. Vui lòng <a href="login.html">đăng nhập</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ArenaHub</div>
+      <div class="muted">Đồng bộ giao diện lịch</div>
+    </div>
+  </footer>
+
+  <div id="scheduleModal" class="card hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;min-width:320px">
+    <h3 id="scheduleModalTitle">Tạo lịch</h3>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <select id="scheduleTeam"></select>
+      <input id="scheduleTitle" placeholder="Tiêu đề" />
+      <input id="scheduleDatetime" placeholder="YYYY-MM-DD HH:MM" />
+      <input id="scheduleLocation" placeholder="Địa điểm" />
+      <textarea id="scheduleDescription" placeholder="Mô tả" rows="3"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn-ghost" onclick="closeScheduleModal()">Huỷ</button>
+        <button class="btn-primary" onclick="saveSchedule()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let teamsCache = [];
+
+    async function loadSchedules() {
+      const token = localStorage.getItem('token');
+      const content = document.getElementById('scheduleContent');
+      const locked = document.getElementById('scheduleLocked');
+
+      if (!token) {
+        content.classList.add('hidden');
+        locked.classList.remove('hidden');
+        return;
+      } else {
+        content.classList.remove('hidden');
+        locked.classList.add('hidden');
+      }
+
+      try {
+        const teamsRes = await fetch('/api/teams');
+        const teamsData = await teamsRes.json();
+        teamsCache = teamsData.teams || [];
+        const teamSelect = document.getElementById('scheduleTeam');
+        teamSelect.innerHTML = '<option value="">Không chọn đội</option>';
+        teamsCache.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.name;
+          teamSelect.appendChild(opt);
+        });
+
+        const res = await fetch('/api/schedules');
+        const data = await res.json();
+        const schedules = data.schedules || [];
+        content.innerHTML = '';
+        if (schedules.length === 0) {
+          content.innerHTML = '<div class="card muted">Chưa có lịch</div>';
+          return;
+        }
+        schedules.forEach(s => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          const teamName = s.team_name || '';
+          card.innerHTML = `<h4 style="margin:0 0 8px">${s.title || (teamName ? teamName + ' — ' : '')}${s.datetime ? ' — ' + s.datetime : ''}</h4>
+            <p class="muted" style="margin:0 0 12px">${s.description || ''}</p>
+            <div style="display:flex;gap:8px">
+              <a class="btn-ghost" href="#">Chi tiết</a>
+              <a class="btn-ghost" href="#">Tham gia</a>
+              <div id="controls-${s.id}" style="margin-left:auto;display:flex;gap:8px"></div>
+            </div>`;
+          content.appendChild(card);
+
+          const token = localStorage.getItem('token');
+          if (token) {
+            const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
+            if (user && (user.role === 'admin' || user.role === 'coach')) {
+              const controls = document.getElementById('controls-' + s.id);
+              const btnEdit = document.createElement('button');
+              btnEdit.className = 'btn-ghost';
+              btnEdit.textContent = 'Chỉnh sửa';
+              btnEdit.onclick = () => openEditSchedule(s);
+              const btnDelete = document.createElement('button');
+              btnDelete.className = 'btn-ghost';
+              btnDelete.textContent = 'Xoá';
+              btnDelete.onclick = () => deleteSchedule(s.id);
+              controls.appendChild(btnEdit);
+              controls.appendChild(btnDelete);
+            }
+          }
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function openCreateSchedule() {
+      document.getElementById('scheduleModalTitle').textContent = 'Tạo lịch';
+      document.getElementById('scheduleTitle').value = '';
+      document.getElementById('scheduleDatetime').value = '';
+      document.getElementById('scheduleLocation').value = '';
+      document.getElementById('scheduleDescription').value = '';
+      delete document.getElementById('scheduleModal').dataset.editId;
+      document.getElementById('scheduleModal').classList.remove('hidden');
+    }
+
+    function openEditSchedule(s) {
+      document.getElementById('scheduleModalTitle').textContent = 'Chỉnh sửa lịch';
+      document.getElementById('scheduleTeam').value = s.team_id || '';
+      document.getElementById('scheduleTitle').value = s.title || '';
+      document.getElementById('scheduleDatetime').value = s.datetime || '';
+      document.getElementById('scheduleLocation').value = s.location || '';
+      document.getElementById('scheduleDescription').value = s.description || '';
+      document.getElementById('scheduleModal').dataset.editId = s.id;
+      document.getElementById('scheduleModal').classList.remove('hidden');
+    }
+
+    function closeScheduleModal() {
+      document.getElementById('scheduleModal').classList.add('hidden');
+    }
+
+    async function saveSchedule() {
+      const token = localStorage.getItem('token');
+      if (!token) { alert('Bạn cần đăng nhập'); return; }
+      const team_id = document.getElementById('scheduleTeam').value || null;
+      const title = document.getElementById('scheduleTitle').value.trim();
+      const datetime = document.getElementById('scheduleDatetime').value.trim();
+      const location = document.getElementById('scheduleLocation').value.trim();
+      const description = document.getElementById('scheduleDescription').value.trim();
+      const editId = document.getElementById('scheduleModal').dataset.editId;
+
+      try {
+        if (editId) {
+          const res = await fetch('/api/schedules/' + editId, { method: 'PUT', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ team_id, title, datetime, location, description }) });
+          if (!res.ok) { const err = await res.json(); alert(err.error || 'Cập nhật thất bại'); return; }
+        } else {
+          const res = await fetch('/api/schedules', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ team_id, title, datetime, location, description }) });
+          if (!res.ok) { const err = await res.json(); alert(err.error || 'Tạo thất bại'); return; }
+        }
+        closeScheduleModal();
+        loadSchedules();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function deleteSchedule(id) {
+      if (!confirm('Xác nhận xoá lịch này?')) return;
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('/api/schedules/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) { const err = await res.json(); alert(err.error || 'Xoá thất bại'); return; }
+        loadSchedules();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSchedules();
+    });
+  </script>
+
+</body>
+</html>
