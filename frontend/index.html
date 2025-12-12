@@ -138,24 +138,32 @@
   <script>
     async function loadDashboard() {
       try {
+        // Load teams
         const teamsRes = await fetch('/api/teams');
         const teamsData = await teamsRes.json();
         const teams = teamsData.teams || [];
         document.getElementById('statTeams').textContent = teams.length;
 
+        // Load users (players)
         const token = localStorage.getItem('token');
         let playersCount = '—';
         if (token) {
-          const usersRes = await fetch('/api/users', { headers: { Authorization: 'Bearer ' + token } });
-          if (usersRes.ok) {
-            const usersData = await usersRes.json();
-            playersCount = usersData.users ? usersData.users.length : '—';
+          try {
+            const usersRes = await fetch('/api/users', { headers: { Authorization: 'Bearer ' + token } });
+            if (usersRes.ok) {
+              const usersData = await usersRes.json();
+              playersCount = usersData.users ? usersData.users.length : '—';
+            }
+          } catch (e) {
+            // Fallback
           }
         }
         document.getElementById('statPlayers').textContent = playersCount;
 
+        // Tournaments count (placeholder)
         document.getElementById('statTournaments').textContent = 0;
 
+        // Load recent results
         const resultsRes = await fetch('/api/results');
         const resultsData = await resultsRes.json();
         const results = resultsData.results || [];
@@ -166,13 +174,35 @@
         } else {
           results.slice(0,5).forEach(r => {
             const tr = document.createElement('tr');
-            const date = r.match_date || r.created_at || '';
-            tr.innerHTML = `<td>${date}</td><td>${r.opponent || ''}</td><td class="${r.score && r.score.includes('-') ? (r.score.split('-')[0].trim() > r.score.split('-')[1].trim() ? 'win' : 'lose') : ''}">${r.score || ''}</td><td>${r.notes || ''}</td>`;
+            const date = r.match_date || r.created_at || '—';
+            const opponent = r.opponent || '—';
+            const score = r.score || '—';
+            const notes = r.notes || '—';
+            
+            let scoreClass = '';
+            if (r.score && r.score.includes('-')) {
+              const parts = r.score.split('-').map(p => parseInt(p.trim()));
+              if (parts[0] > parts[1]) scoreClass = 'win';
+              else if (parts[0] < parts[1]) scoreClass = 'lose';
+            }
+            
+            tr.innerHTML = `<td>${date}</td><td>${opponent}</td><td class="${scoreClass}">${score}</td><td>${notes}</td>`;
             tbody.appendChild(tr);
           });
         }
+
+        // Setup quick actions
+        const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
+        if (user && (user.role === 'admin' || user.role === 'coach')) {
+          document.getElementById('quickCreateTeam').classList.remove('hidden');
+          document.getElementById('quickCreateSchedule').classList.remove('hidden');
+        }
+
       } catch (e) {
-        console.error(e);
+        console.error('Dashboard load error:', e);
+        document.getElementById('statTeams').textContent = '—';
+        document.getElementById('statPlayers').textContent = '—';
+        document.getElementById('statTournaments').textContent = '—';
       }
     }
 

@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
-const db = require('../db');
-const SECRET = process.env.JWT_SECRET || 'change_this_secret_in_prod';
+const { dbRun } = require('../db');
+const SECRET = process.env.JWT_SECRET || 'devsecret_change_me_in_prod';
 
 function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -27,8 +27,8 @@ function authorize(allowedRoles = []) {
 
 function logAction(userId, action, target_table, target_id) {
   try {
-    const stmt = db.prepare(`INSERT INTO audit_logs (user_id, action, target_table, target_id) VALUES (?, ?, ?, ?)`);
-    stmt.run(userId || null, action, target_table || null, target_id || null);
+    dbRun(`INSERT INTO audit_logs (user_id, action, target_table, target_id) VALUES (?, ?, ?, ?)`,
+      [userId || null, action, target_table || null, target_id || null]).catch(e => console.error('Audit log error', e));
   } catch (e) {
     console.error('Audit log error', e);
   }
